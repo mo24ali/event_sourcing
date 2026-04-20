@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Event Sourcing - Présentation Interactive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #10172b 0%, #0f172a 100%);
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* MAIN SLIDE CONTAINER */
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        .slide-card {
+            width: 80%;
+            max-width: 1200px;
+            height: 70vh;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 2rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(56, 189, 248, 0.2);
+            padding: 2rem 2.5rem;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        /* scrollbar styling */
+        .slide-card::-webkit-scrollbar {
+            width: 6px;
+        }
+        .slide-card::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 10px;
+        }
+        .slide-card::-webkit-scrollbar-thumb {
+            background: #38bdf8;
+            border-radius: 10px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        h2 {
+            font-size: 1.9rem;
+            border-left: 6px solid #38bdf8;
+            padding-left: 1rem;
+            margin: 1.2rem 0 1rem 0;
+            color: #f1f5f9;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            color: #94a3b8;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p, li {
+            line-height: 1.6;
+            color: #cbd5e1;
+            font-size: 1.05rem;
+        }
+
+        ul, .grid-list {
+            margin: 1rem 0 0 1.5rem;
+        }
+
+        li {
+            margin: 0.5rem 0;
+        }
+
+        .highlight {
+            background: rgba(56, 189, 248, 0.15);
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #7dd3fc;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #1e293b;
+            border-radius: 40px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #38bdf8;
+            margin-right: 0.6rem;
+        }
+
+        .comparison-grid {
+            display: flex;
+            gap: 2rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .comp-card {
+            flex: 1;
+            background: #0f172a;
+            padding: 1.2rem;
+            border-radius: 1.2rem;
+            border-left: 4px solid;
+        }
+
+        .comp-card.es {
+            border-left-color: #38bdf8;
+        }
+        .comp-card.db {
+            border-left-color: #f97316;
+        }
+
+        .advantage-badge {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin: 1.2rem 0;
+        }
+        .advantage-item {
+            background: #0f172a;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid #334155;
+        }
+
+        .slide-nav {
+            margin-top: 1.8rem;
+            display: flex;
+            gap: 1.2rem;
+            align-items: center;
+        }
+
+        button {
+            background: #1e293b;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            font-family: 'Inter', sans-serif;
+            border: 1px solid #334155;
+        }
+
+        button:hover {
+            background: #2d3a5e;
+            border-color: #38bdf8;
+            transform: scale(1.02);
+        }
+
+        .page-indicator {
+            background: #0f172a;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            font-family: monospace;
+        }
+
+        code {
+            background: #0a0f1c;
+            padding: 0.2rem 0.5rem;
+            border-radius: 8px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            color: #facc15;
+        }
+
+        footer {
+            margin-top: 1rem;
+            font-size: 0.75rem;
+            color: #475569;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .slide-card {
+                width: 90%;
+                padding: 1.2rem;
+                height: 75vh;
+            }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.5rem; }
+            .comparison-grid { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="presentation-container">
+    <div class="slide-card" id="slideContent">
+        <!-- dynamic content injected via js -->
+    </div>
+    <div class="slide-nav">
+        <button id="prevBtn">◀ Précédent</button>
+        <span class="page-indicator" id="pageIndicator">1 / 12</span>
+        <button id="nextBtn">Suivant ▶</button>
+    </div>
+    <footer>Event Sourcing · Concepts clés & Architecture orientée événements</footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // SLIDES DATA: each object contains title and html content
+    // --------------------------------------------------------------
+    const slides = [
+        { // slide 0
+            title: "Introduction à l’Event Sourcing",
+            content: `
+                <h1>📜 Event Sourcing</h1>
+                <p style="font-size:1.2rem; margin-top:1rem;"><span class="highlight">Event Sourcing</span> est un pattern architectural où l'état d'une application est déterminé par une séquence immuable d'événements.</p>
+                <p>Au lieu de stocker uniquement l'état actuel (comme dans une base de données classique), chaque modification est enregistrée sous forme d'<strong>événement</strong>. L'état peut être recalculé à tout moment en rejouant ces événements.</p>
+                <div style="background:#0a0f1c; border-radius:1rem; padding:1rem; margin-top:1.5rem;">
+                    <p>💡 <strong>Exemple simple :</strong> Dans un système bancaire, au lieu de garder seulement le solde, on enregistre chaque événement : "Compte créé", "Dépôt 100€", "Retrait 30€". Le solde actuel = rejouer tous les événements.</p>
+                </div>
+                <p style="margin-top:1rem;">🔹 Source de vérité unique : <strong>le journal des événements</strong>.</p>
+            `
+        },
+        { // slide 1
+            title: "Pourquoi utiliser l’Event Sourcing",
+            content: `
+                <h2>🚀 Pourquoi adopter l’Event Sourcing ?</h2>
+                <ul>
+                    <li>✅ <span class="highlight">Audit complet</span> : chaque changement est tracé, idem pour le debug et la conformité.</li>
+                    <li>✅ <span class="highlight">Reconstruction d'état</span> : possibilité de recréer l'état à n'importe quel moment dans le passé.</li>
+                    <li>✅ <span class="highlight">Amélioration des performances en écriture</span> : les écritures sont des ajouts séquentiels (append-only).</li>
+                    <li>✅ <span class="highlight">Event Replay</span> : idéal pour générer des read models, tester des scénarios métier.</li>
+                    <li>✅ <span class="highlight">Systèmes distribués</span> : facilite l'intégration avec des architectures orientées événements (Kafka, EventBus).</li>
+                </ul>
+                <p>Idéal pour les contextes où l’historique et la traçabilité sont essentiels (fintech, logistique, SaaS).</p>
+            `
+        },
+        { // slide 2
+            title: "Concepts clés (Événements, Event Store, Relecture)",
+            content: `
+                <h2>🧩 Concepts fondamentaux</h2>
+                <ul>
+                    <li><span class="highlight">📌 Événement (Event)</span> : Fait significatif et immuable du passé (ex: OrderPlaced, PaymentReceived).</li>
+                    <li><span class="highlight">🗄️ Event Store</span> : Base de données spécialisée ou table dédiée qui stocke les événements dans l'ordre. Chaque événement a un ID, un type, des métadonnées (timestamp, version).</li>
+                    <li><span class="highlight">🔄 Relecture d'événements (Event Replay)</span> : Processus qui rejoue les événements depuis l'origine pour reconstruire l'état actuel d'une entité ou d'un système.</li>
+                    <li><span class="highlight">🧠 Aggregate (racine d'agrégat)</span> : Entité métier qui applique les événements pour maintenir son état et valider les commandes.</li>
+                </ul>
+                <div class="advantage-badge"><span class="advantage-item">Immuabilité</span><span class="advantage-item">Séquençage global</span><span class="advantage-item">Projections</span></div>
+            `
+        },
+        { // slide 3
+            title: "Event Sourcing vs Bases de données traditionnelles",
+            content: `
+                <h2>⚖️ Comparaison : Event Sourcing vs CRUD traditionnel</h2>
+                <div class="comparison-grid">
+                    <div class="comp-card es">
+                        <strong style="color:#38bdf8;">✅ Event Sourcing</strong>
+                        <ul style="margin-top:0.8rem;">
+                            <li>Stocke <strong>tous les événements</strong> (historique complet).</li>
+                            <li>Mise à jour = ajout immutable.</li>
+                            <li>Audit natif, traçabilité parfaite.</li>
+                            <li>Reconstruction d'état passé.</li>
+                            <li>Modélisation riche des processus métier.</li>
+                        </ul>
+                    </div>
+                    <div class="comp-card db">
+                        <strong style="color:#f97316;">📀 Base traditionnelle (CRUD)</strong>
+                        <ul style="margin-top:0.8rem;">
+                            <li>Stocke uniquement l'<strong>état actuel</strong>.</li>
+                            <li>Écrasement des anciennes valeurs.</li>
+                            <li>Perte de l'historique (sauf audit manuel).</li>
+                            <li>Performances prédictibles mais faible flexibilité temporelle.</li>
+                        </ul>
+                    </div>
+                </div>
+                <p>⚠️ Event Sourcing est plus complexe à mettre en œuvre, mais apporte une valeur inestimable pour des domaines critiques.</p>
+            `
+        },
+        { // slide 4
+            title: "Event Sourcing et CQRS",
+            content: `
+                <h2>⚡ Event Sourcing + CQRS : Duo puissant</h2>
+                <p><span class="highlight">CQRS (Command Query Responsibility Segregation)</span> : Sépare les opérations de commande (écriture) des opérations de requête (lecture).</p>
+                <ul>
+                    <li><strong>Commandes</strong> → génèrent des événements → Event Store.</li>
+                    <li><strong>Requêtes (Queries)</strong> → utilisent des <strong>vues matérialisées</strong> (Read Models) pour des lectures rapides.</li>
+                    <li>Les read models sont mis à jour via des projections asynchrones qui écoutent les événements.</li>
+                </ul>
+                <div style="background:#0a0f1c; padding:1rem; border-radius:1rem; margin-top:1rem;">
+                    🏗️ <strong>Architecture type :</strong> Client → Commande → Aggregate → Événements → Event Store → Projections → Base de lecture (optimisée).
+                </div>
+                <p>🔹 CQRS amplifie les bénéfices de l’Event Sourcing en séparant les préoccupations et en scalant indépendamment.</p>
+            `
+        },
+        { // slide 5
+            title: "Architecture orientée événements",
+            content: `
+                <h2>📡 Architecture orientée événements (EDA)</h2>
+                <p>L’Event Sourcing s’intègre parfaitement dans une architecture orientée événements où les microservices communiquent via des <strong>buses d’événements</strong> (Kafka, RabbitMQ).</p>
+                <ul>
+                    <li>➡️ Les événements publiés peuvent être consommés par plusieurs services (faible couplage).</li>
+                    <li>➡️ Permet la réactivité et la scalabilité.</li>
+                    <li>➡️ Event Sourcing agit comme une <strong>source de vérité</strong> et les événements sont propagés vers d'autres systèmes.</li>
+                </ul>
+                <p>Exemple : Après un événement "OrderConfirmed" → Service d’inventaire, Service de notification, Service de facturation.</p>
+                <p><span class="highlight">Event-driven + Event Sourcing = système résilient, distribué et réactif.</span></p>
+            `
+        },
+        { // slide 6
+            title: "Avantages de l’Event Sourcing",
+            content: `
+                <h2>✅ Avantages clés</h2>
+                <div class="advantage-badge" style="flex-direction:column; gap:0.5rem;">
+                    <span class="advantage-item">🔍 Traçabilité et audit complets</span>
+                    <span class="advantage-item">⏱️ Time travel / debogage temporel</span>
+                    <span class="advantage-item">⚡ Haute performance en écriture (append-only)</span>
+                    <span class="advantage-item">🧩 Flexibilité pour générer plusieurs vues (read models)</span>
+                    <span class="advantage-item">🔄 Rejouer des événements pour tester ou migrer</span>
+                    <span class="advantage-item">🏛️ Isolation des responsabilités avec CQRS</span>
+                    <span class="advantage-item">📈 Adapté aux environnements événementiels et microservices</span>
+                </div>
+                <p>Meilleure gestion des échecs : possibilité de corriger l'état en émettant des événements de compensation.</p>
+            `
+        },
+        { // slide 7
+            title: "Limites et défis de l’Event Sourcing",
+            content: `
+                <h2>⚠️ Défis & limitations</h2>
+                <ul>
+                    <li><strong>Complexité cognitive</strong> : Équipe doit comprendre la philosophie événementielle.</li>
+                    <li><strong>Stockage croissant</strong> : Tous les événements s'accumulent, nécessite gestion de volume.</li>
+                    <li><strong>Évolution des événements</strong> : Gérer les versions d'événements (upcasting / downcasting).</li>
+                    <li><strong>Consistance éventuelle</strong> : Les projections peuvent être en retard par rapport aux événements (latence).</li>
+                    <li><strong>Courbe d'apprentissage</strong> : Outillage spécifique (Event Store, projections).</li>
+                </ul>
+                <p>Mais ces défis peuvent être surmontés avec des bonnes pratiques et des snapshots !</p>
+            `
+        },
+        { // slide 8
+            title: "Snapshots et optimisation des performances",
+            content: `
+                <h2>📸 Snapshots : Accélérer les relectures</h2>
+                <p>Lorsque le nombre d'événements pour un agrégat devient très grand (ex: des milliers), le rechargement de l’état peut être lent. <strong>Les snapshots</strong> sauvegardent l’état complet à un instant T.</p>
+                <ul>
+                    <li>💾 Principe : tous les N événements, on prend un snapshot (état sérialisé).</li>
+                    <li>🚀 Reconstruire l’état : charger le dernier snapshot + rejouer les événements postérieurs.</li>
+                    <li>⚙️ Réduit considérablement le temps de chargement des agrégats.</li>
+                    <li>🗑️ Politique de rétention : on peut conserver les snapshots périodiquement et archiver les vieux événements.</li>
+                </ul>
+                <p>Recommandation : snapshots après chaque 50-100 événements selon le domaine.</p>
+                <code>Snapshot + Event Sourcing = performances optimales</code>
+            `
+        },
+        { // slide 9
+            title: "Cas d’usage réels",
+            content: `
+                <h2>🌍 Event Sourcing en action</h2>
+                <ul>
+                    <li>🏦 <strong>Systèmes bancaires & Fintech</strong> : historique des transactions, détection de fraudes, reporting.</li>
+                    <li>📦 <strong>Logistique & Supply Chain</strong> : suivi des colis, événements de statut, traçabilité.</li>
+                    <li>🛒 <strong>E-commerce</strong> : panier, commandes, gestion d'inventaire, événements de remboursement.</li>
+                    <li>📊 <strong>Plateformes SaaS analytiques</strong> : suivre les actions utilisateurs, générer des métriques rétrospectives.</li>
+                    <li>🎮 <strong>Systèmes de jeux vidéo</strong> : rejouer des parties, sauvegarder chaque action.</li>
+                </ul>
+                <p>Exemples célèbres : <span class="highlight">Axon Framework, EventStoreDB, Kafka avec KSQL</span>, utilisé par des entreprises comme Uber, Walmart, Microsoft.</p>
+            `
+        },
+        { // slide 10
+            title: "Exemples d’implémentation",
+            content: `
+                <h2>🛠️ Implémenter l’Event Sourcing</h2>
+                <p>Librairies & Frameworks populaires :</p>
+                <ul>
+                    <li><strong>Java :</strong> Axon Framework, Eventuate.</li>
+                    <li><strong>.NET :</strong> Marten, EventStoreDB client.</li>
+                    <li><strong>Node.js :</strong> event sourcing librairies comme “Emmett” ou “wolkenkit”.</li>
+                    <li><strong>Python :</strong> eventsourcing library (pip install eventsourcing).</li>
+                    <li><strong>Bases événementielles :</strong> EventStoreDB, Apache Kafka, AWS Kinesis, Azure Event Hubs.</li>
+                </ul>
+                <div style="background:#0a0f1c; border-radius:12px; padding:1rem; margin-top:1rem;">
+                    <code>// Exemple conceptuel (pseudo-code) <br>
+                    eventStore.append(OrderCreated{id, items}) <br>
+                    eventStore.append(OrderPaid{id, amount}) <br>
+                    const order = aggregate.load(Order.class, id) → rejouer les événements
+                    </code>
+                </div>
+            `
+        },
+        { // slide 11
+            title: "Bonnes pratiques pour l’Event Sourcing",
+            content: `
+                <h2>🏆 Bonnes pratiques essentielles</h2>
+                <ul>
+                    <li>📌 <span class="highlight">Nommer les événements au passé</span> (ex: UserRegistered, InventoryReserved).</li>
+                    <li>🧩 <span class="highlight">Versionner vos événements</span> pour permettre l’évolution sans casser les consommateurs.</li>
+                    <li>🔁 <span class="highlight">Utiliser des snapshots périodiquement</span> pour éviter la lenteur.</li>
+                    <li>📡 <span class="highlight">Séparer clairement les commandes des requêtes</span> (CQRS recommandé).</li>
+                    <li>📊 <span class="highlight">S’assurer de l’idempotence</span> lors de la production d’événements pour éviter les doublons.</li>
+                    <li>📈 <span class="highlight">Mettre en place une surveillance</span> sur l'Event Store (taille, latence des projections).</li>
+                    <li>🧪 <span class="highlight">Tester la relecture des événements</span> régulièrement (tests end-to-end).</li>
+                </ul>
+                <p>✨ Une bonne gouvernance des événements rend l’architecture pérenne et scalable.</p>
+            `
+        }
+    ];
+
+    let currentSlide = 0;
+    const slideContentDiv = document.getElementById('slideContent');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pageIndicator = document.getElementById('pageIndicator');
+
+    function renderSlide() {
+        const slide = slides[currentSlide];
+        // Build HTML: add title + content
+        let finalHtml = `<div style="animation: fadeIn 0.25s ease;">`;
+        // Si ce n'est pas la première slide ayant son propre h1, on ajoute titre dynamique
+        if (currentSlide === 0) {
+            finalHtml += slide.content; // already has h1
+        } else {
+            finalHtml += `<h2>${slide.title}</h2>${slide.content}`;
+        }
+        finalHtml += `</div>`;
+        slideContentDiv.innerHTML = finalHtml;
+        pageIndicator.innerText = `${currentSlide+1} / ${slides.length}`;
+
+        // Gestion états boutons
+        prevBtn.disabled = currentSlide === 0;
+        nextBtn.disabled = currentSlide === slides.length - 1;
+        prevBtn.style.opacity = currentSlide === 0 ? "0.5" : "1";
+        nextBtn.style.opacity = currentSlide === slides.length-1 ? "0.5" : "1";
+    }
+
+    function nextSlide() {
+        if (currentSlide < slides.length - 1) {
+            currentSlide++;
+            renderSlide();
+        }
+    }
+
+    function prevSlide() {
+        if (currentSlide > 0) {
+            currentSlide--;
+            renderSlide();
+        }
+    }
+
+    // Keyboard navigation
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    prevBtn.addEventListener('click', prevSlide);
+    nextBtn.addEventListener('click', nextSlide);
+
+    // Initial render
+    renderSlide();
+
+    // Optional: add simple fade keyframes
+    const styleSheet = document.createElement("style");
+    styleSheet.textContent = `
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        .slide-card > div {
+            animation: fadeIn 0.2s ease-out;
+        }
+    `;
+    document.head.appendChild(styleSheet);
+</script>
+</body>
+</html>
